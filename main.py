@@ -322,33 +322,35 @@ def person(cv, x, y, s, suit, skin=(214, 178, 140), hair=(40, 40, 40)):
     cv.ellipse(x, y - int(2 * s), int(5 * s), int(3 * s), hair)
 
 
-def draw_eu_summit(cv, x, y, w, h):
+def draw_eu_summit(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, TEAL_LT)
-    # EU circle of gold stars on a teal disc, top right
-    cx, cy, r = x + w - 42, y + 34, 30
+    # EU circle of gold stars on a teal disc, top right — the recognisable
+    # EU motif, kept clear of the figure chips drawn by the page code.
+    cx, cy, r = x + w - 40, y + 28, 28
     cv.circle(cx, cy, r, TEAL)
     for i in range(12):
         a = -math.pi / 2 + i * math.pi / 6
-        star(cv, int(cx + 21 * math.cos(a)), int(cy + 21 * math.sin(a)), 4, (255, 209, 0))
-    # long summit table
-    cv.fill_rect(x + 18, y + 58, w - 36, 10, (122, 84, 52))
-    cv.fill_rect(x + 18, y + 68, w - 36, 3, (90, 60, 36))
-    # leaders seated behind the table
+        star(cv, int(cx + 19 * math.cos(a)), int(cy + 19 * math.sin(a)), 4, (255, 209, 0))
+    # six leaders, large enough to read as people, seated behind the table
     suits = [(30, 60, 130), (120, 40, 40), (60, 60, 60), (150, 90, 30),
              (40, 90, 120), (100, 100, 100)]
     for i, s in enumerate(suits):
-        px = x + 30 + i * 42
-        person(cv, px, y + 44, 1.0, s)
+        px = x + 28 + i * 42
+        person(cv, px, y + 36, 1.5, s)
+    # long summit table with a cloth edge, drawn over the figures' lower
+    # bodies so they read as seated behind it
+    cv.fill_rect(x + 14, y + 54, w - 28, 12, (122, 84, 52))
+    cv.fill_rect(x + 14, y + 54, w - 28, 3, (150, 110, 70))
+    cv.fill_rect(x + 14, y + 66, w - 28, 2, (90, 60, 36))
     # name plates + papers on the table
     for i in range(6):
-        cv.fill_rect(x + 26 + i * 42, y + 60, 14, 5, WHITE)
-    # figures integrated into the picture
-    cv.fill_rect(x + 8, y + 6, 74, 16, SCARLET)
-    cv.fill_rect(x + w - 96, y + h - 20, 88, 14, INK)
+        cv.fill_rect(x + 20 + i * 42, y + 57, 16, 5, WHITE)
+    cv.fill_rect(x + 30, y + 63, 20, 2, WHITE)
+    cv.fill_rect(x + 180, y + 63, 20, 2, WHITE)
     return "euros"
 
 
-def draw_brent(cv, x, y, w, h):
+def draw_brent(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, PALE_AMBER)
     # refinery: towers, tanks, flare
     cv.fill_rect(x + 14, y + h - 46, 16, 46, (90, 90, 95))
@@ -376,7 +378,7 @@ def draw_brent(cv, x, y, w, h):
         cv.hline(x + 130, gy, 178, (220, 205, 185), 1)
 
 
-def draw_kyiv(cv, x, y, w, h):
+def draw_kyiv(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, NAVY)
     # stars
     for sx, sy in [(30, 12), (70, 22), (120, 10), (180, 18), (240, 12), (290, 24),
@@ -412,7 +414,7 @@ def draw_kyiv(cv, x, y, w, h):
     cv.line(x + 180, y + 44, x + 215, y + 28, (140, 150, 180), 1)
 
 
-def draw_bank(cv, x, y, w, h):
+def draw_bank(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, PALE_GREEN)
     # bank building
     cv.polygon([(x + 8, y + 14), (x + w // 2, y + 2), (x + w - 8, y + 14)], TEAL_DK)
@@ -425,7 +427,7 @@ def draw_bank(cv, x, y, w, h):
     cv.polygon([(x + w - 30, y + 6), (x + w - 38, y + 12), (x + w - 24, y + 12)], SCARLET)
 
 
-def draw_markets(cv, x, y, w, h):
+def draw_markets(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, PALE_GREEN)
     # rising bars
     vals = [10, 16, 14, 22, 30, 38]
@@ -437,17 +439,21 @@ def draw_markets(cv, x, y, w, h):
     cv.polygon([(x + 168, y + 8), (x + 156, y + 6), (x + 164, y + 16)], SCARLET)
 
 
-def draw_tariff(cv, x, y, w, h):
+def draw_tariff(cv, f, x, y, w, h):
+    # Horizontal bars, labelled: the old vertical bars carried no labels,
+    # so the chart said nothing. Values are the verified USTR proposals.
     cv.fill_rect(x, y, w, h, PALE_RED)
-    bars = [("TW", 15, TEAL), ("CN", 20, GOLD), ("VN", 35, SCARLET)]
-    for i, (lab, v, col) in enumerate(bars):
-        bh = int(v * 0.75)
-        bx = x + 22 + i * 52
-        cv.fill_rect(bx, y + h - 6 - bh, 34, bh, col)
-        cv.fill_rect(bx, y + h - 6 - bh - 2, 34, 2, INK)
+    rows = [("TW", 15, TEAL), ("CN", 20, GOLD), ("VN", 35, SCARLET)]
+    for i, (lab, v, col) in enumerate(rows):
+        ry = y + 3 + i * 12
+        f.draw(cv, x + 4, ry + 8, lab, 8, "bold", INK)
+        bx = x + 26
+        bw = int(v * 3.4)
+        cv.fill_rect(bx, ry + 1, bw, 8, col)
+        f.draw(cv, bx + bw + 4, ry + 8, "%d%%" % v, 8, "bold", INK)
 
 
-def draw_storm(cv, x, y, w, h):
+def draw_storm(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, (222, 232, 240))
     # storm cloud
     cv.ellipse(x + 40, y + 12, 26, 12, (90, 100, 115))
@@ -465,7 +471,7 @@ def draw_storm(cv, x, y, w, h):
     cv.fill_rect(x + 158, y + 36, 4, 6, SCARLET)
 
 
-def draw_gold(cv, x, y, w, h):
+def draw_gold(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, (250, 242, 214))
     # gold bars stack
     for i, (bx, by) in enumerate([(16, 22), (34, 22), (25, 12)]):
@@ -478,7 +484,7 @@ def draw_gold(cv, x, y, w, h):
     cv.circle(x + 172, y + 16, 3, SCARLET)
 
 
-def draw_fire(cv, x, y, w, h):
+def draw_fire(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, (40, 36, 34))
     # road
     cv.fill_rect(x, y + h - 12, w, 12, (70, 70, 70))
@@ -498,7 +504,7 @@ def draw_fire(cv, x, y, w, h):
     cv.polygon([(x + 130, y + h - 26), (x + 136, y + 12), (x + 142, y + h - 26)], (255, 140, 0))
 
 
-def draw_court(cv, x, y, w, h):
+def draw_court(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, PALE_GREEN)
     cv.polygon([(x + 20, y + 10), (x + w // 2, y + 2), (x + w - 20, y + 10)], TEAL_DK)
     for i in range(4):
@@ -509,7 +515,7 @@ def draw_court(cv, x, y, w, h):
     cv.fill_rect(x + 146, y + 8, 16, 7, (90, 60, 30))
 
 
-def draw_tokyo(cv, x, y, w, h):
+def draw_tokyo(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, PALE_AMBER)
     # freight ship
     cv.polygon([(x + 14, y + 22), (x + 90, y + 22), (x + 80, y + 32), (x + 24, y + 32)],
@@ -525,17 +531,24 @@ def draw_tokyo(cv, x, y, w, h):
     cv.polygon([(x + 150, y + 8), (x + 140, y + 10), (x + 148, y + 18)], SCARLET)
 
 
-def draw_cpi(cv, x, y, w, h):
+def draw_cpi(cv, f, x, y, w, h):
+    # Rising price bars with the verified 3.8% labelled on the last bar,
+    # plus the ASX's verified −0.39% down-tick at right — the old chart
+    # was an anonymous copy of the markets card.
     cv.fill_rect(x, y, w, h, PALE_AMBER)
-    vals = [12, 18, 16, 24, 32]
+    vals = [10, 14, 13, 18, 24]
     for i, v in enumerate(vals):
-        cv.fill_rect(x + 14 + i * 15, y + h - 4 - v, 10, v, GOLD if i < 4 else SCARLET)
-    cv.polyline([(x + 100, y + 26), (x + 122, y + 18), (x + 144, y + 20),
-                 (x + 166, y + 10)], SCARLET, 2)
-    cv.polygon([(x + 166, y + 10), (x + 154, y + 8), (x + 162, y + 18)], SCARLET)
+        cv.fill_rect(x + 8 + i * 14, y + h - 4 - v, 10, v,
+                     GOLD if i < 4 else SCARLET)
+    f.draw(cv, x + 78, y + 14, "3.8%", 8, "bold", SCARLET)
+    # ASX down: arrow + verified figure, right of the bars
+    ax = x + 96
+    cv.line(ax + 22, y + 8, ax + 40, y + 24, TEAL, 3)
+    cv.polygon([(ax + 40, y + 26), (ax + 32, y + 22), (ax + 44, y + 20)], TEAL)
+    f.draw(cv, ax, y + 33, "ASX −0.39%", 8, "bold", TEAL_DK)
 
 
-def draw_nuke(cv, x, y, w, h):
+def draw_nuke(cv, f, x, y, w, h):
     cv.fill_rect(x, y, w, h, (30, 30, 36))
     # missile rising
     cv.polygon([(x + 60, y + 30), (x + 66, y + 8), (x + 72, y + 30)], (200, 200, 205))
@@ -579,35 +592,50 @@ CONTINENTS = [
      (46, 5), (41, 0), (40, -5), (40, -10), (36, -18), (33, -26),
      (28, -33), (20, -35), (17, -32), (15, -27), (13, -18), (12, -12),
      (13, -6), (9, -1), (9, 4), (-8, 4), (-13, 8), (-17, 12)],
-    # Europe
-    [(-10, 36), (-9, 38), (-9, 43), (-2, 44), (-1, 46), (-4, 48),
-     (-2, 50), (0, 51), (3, 53), (5, 53), (8, 55), (8, 57), (10, 59),
-     (5, 60), (5, 62), (10, 64), (12, 66), (18, 69), (25, 71),
-     (30, 70), (32, 68), (35, 66), (40, 64), (44, 62), (45, 60),
-     (42, 58), (40, 56), (35, 55), (30, 56), (28, 58), (24, 58),
-     (21, 55), (19, 54), (16, 54), (12, 54), (8, 52), (5, 51),
-     (3, 49), (7, 46), (10, 44), (12, 44), (14, 42), (16, 40),
-     (19, 38), (22, 37), (23, 36), (20, 38), (16, 38), (12, 38),
-     (8, 39), (5, 40), (0, 38), (-2, 37), (-6, 36)],
-    # Asia
-    [(30, 36), (35, 36), (36, 33), (38, 30), (42, 28), (45, 26),
-     (48, 26), (50, 29), (52, 27), (54, 26), (56, 26), (58, 25),
-     (60, 25), (62, 25), (66, 25), (67, 23), (70, 22), (72, 20),
-     (75, 18), (77, 15), (80, 13), (80, 10), (82, 8), (85, 10),
-     (88, 12), (90, 15), (92, 16), (94, 17), (97, 16), (98, 14),
-     (100, 12), (101, 10), (103, 8), (104, 6), (105, 2), (104, -2),
-     (106, -5), (108, -6), (110, -7), (112, -8), (114, -9), (116, -10),
-     (118, -11), (120, -10), (122, -8), (124, -6), (126, -4), (128, -2),
-     (130, 0), (132, 2), (134, 4), (136, 6), (138, 8), (140, 10),
-     (141, 14), (142, 18), (141, 22), (140, 26), (139, 30), (140, 34),
-     (141, 38), (142, 42), (143, 46), (144, 50), (146, 54), (148, 58),
-     (150, 60), (155, 60), (158, 58), (160, 55), (162, 56), (165, 58),
-     (168, 60), (170, 62), (170, 66), (178, 65), (178, 68), (173, 68),
-     (170, 66), (166, 66), (162, 64), (158, 62), (155, 60), (150, 59),
-     (145, 59), (140, 58), (135, 57), (130, 56), (125, 55), (120, 54),
-     (115, 53), (110, 52), (105, 52), (100, 51), (95, 50), (90, 50),
-     (85, 49), (80, 48), (75, 48), (70, 47), (65, 46), (60, 46),
-     (55, 45), (50, 45), (45, 44), (40, 43), (35, 42), (32, 40), (30, 38)],
+    # Eurasia — one coastal ring, authored in-session from geographic
+    # knowledge: up the Atlantic coast, east along the Arctic coast,
+    # south down the Pacific coast, around SE Asia and India, across the
+    # Strait of Hormuz (the Gulf stays outside), along Arabia's south
+    # coast, up the Red Sea's Arabian shore, along the Levant and
+    # Turkey's south coast, then Greece / Italy / Spain back to Iberia.
+    # Interior seas (Black Sea, Caspian) are NOT covered by this ring's
+    # trace, so they are cut out in EXCLUSIONS below.
+    [(-9, 37), (-9, 39), (-9, 43), (-6, 43), (-2, 44), (-1, 46), (-2, 48),
+     (-4, 48), (-1, 49), (0, 51), (2, 51), (3, 53), (5, 53), (7, 54),
+     (8, 55), (8, 57), (10, 57), (10, 59), (6, 58), (5, 60), (5, 62),
+     (6, 62), (8, 63), (11, 64), (13, 66), (16, 68), (18, 69), (21, 70),
+     (25, 71), (29, 71), (32, 70), (35, 68), (38, 67), (42, 68), (45, 68),
+     (48, 68), (52, 68), (56, 69), (60, 69), (64, 70), (68, 70), (72, 71),
+     (75, 72), (78, 72), (82, 73), (86, 74), (90, 75), (95, 76), (100, 76),
+     (105, 76), (110, 74), (115, 73), (120, 73), (125, 72), (130, 72),
+     (135, 72), (140, 72), (145, 72), (150, 70), (155, 69), (158, 69),
+     (160, 67), (163, 64), (166, 64), (170, 66), (173, 66), (178, 65),
+     (178, 66), (176, 64), (173, 62), (170, 60), (168, 58), (165, 57),
+     (162, 56), (160, 54), (158, 52), (156, 51), (156, 53), (156, 56),
+     (155, 58), (153, 59), (150, 59), (147, 59), (144, 58), (142, 55),
+     (141, 52), (141, 49), (140, 46), (139, 43), (138, 42), (136, 42),
+     (134, 43), (132, 43), (130, 42), (129, 40), (128, 38), (129, 36),
+     (129, 35), (128, 35), (127, 34), (126, 34), (126, 36), (126, 38),
+     (126, 39), (124, 39), (124, 40), (122, 39), (121, 38), (119, 38),
+     (120, 36), (122, 37), (122, 35), (121, 34), (121, 32), (121, 31),
+     (121, 29), (120, 27), (119, 25),
+     (117, 23), (115, 22), (113, 22), (111, 21), (109, 20), (108, 18),
+     (106, 20), (105, 18), (106, 16), (107, 14), (108, 12), (109, 11),
+     (108, 9), (106, 7), (105, 5), (104, 3), (103, 1), (102, 2), (101, 4),
+     (100, 6), (99, 8), (98, 10), (98, 12), (97, 14), (96, 16), (94, 17),
+     (94, 19), (93, 20), (92, 21), (89, 22), (88, 21), (86, 20), (85, 19),
+     (84, 18),
+     (82, 16), (80, 14), (80, 11), (79, 9), (77, 8), (76, 10), (75, 12),
+     (74, 14), (73, 16), (72, 19), (71, 20), (70, 21), (68, 22), (67, 23),
+     (66, 24), (64, 25), (62, 25), (60, 25), (58, 26), (57, 27), (56, 26),
+     (58, 24), (59, 22), (57, 20), (55, 18), (54, 17), (52, 16), (50, 15),
+     (48, 14), (45, 13), (43, 12), (42, 14), (41, 16), (40, 19), (39, 21),
+     (38, 24), (37, 26), (36, 28), (35, 29), (34, 31), (35, 32), (36, 34),
+     (36, 36), (34, 36), (32, 36), (30, 36), (28, 37), (27, 37), (26, 38),
+     (24, 38), (23, 37), (22, 37), (22, 38), (21, 39), (20, 40), (19, 41),
+     (19, 42), (18, 43), (16, 44), (14, 44), (13, 45), (12, 45), (11, 44),
+     (9, 44), (8, 44), (7, 43), (6, 43), (4, 43), (3, 42), (2, 41),
+     (1, 39), (0, 38), (-1, 37), (-2, 37), (-4, 36), (-6, 36), (-8, 37)],
     # Australia
     [(114, -22), (114, -30), (115, -35), (118, -35), (124, -33),
      (129, -32), (132, -32), (135, -35), (138, -35), (140, -38),
@@ -620,6 +648,69 @@ CONTINENTS = [
      (136, 34), (133, 33), (130, 32)],
     # UK
     [(-5, 50), (-3, 53), (-5, 56), (-3, 58), (-1, 57), (0, 53), (1, 51), (-2, 50)],
+    # Ireland
+    [(-10, 52), (-8, 51), (-6, 52), (-6, 54), (-8, 55), (-10, 54)],
+    # Iceland
+    [(-22, 64), (-18, 63), (-14, 64), (-15, 66), (-18, 66), (-22, 65)],
+    # Madagascar
+    [(44, -16), (47, -15), (50, -16), (50, -20), (48, -24), (45, -25),
+     (44, -22), (43, -18)],
+    # Taiwan
+    [(120, 22), (121, 23), (122, 25), (121, 25), (120, 24)],
+    # Sri Lanka
+    [(80, 6), (81, 7), (81, 9), (80, 9)],
+    # Philippines: Luzon + Mindanao
+    [(120, 14), (122, 14), (122, 18), (121, 18), (120, 16)],
+    [(122, 7), (124, 7), (126, 8), (126, 6), (123, 6)],
+    # Sumatra
+    [(95, 5), (98, 3), (101, 0), (104, -3), (106, -6), (104, -5),
+     (100, -1), (97, 2)],
+    # Borneo
+    [(109, 1), (111, 3), (113, 4), (116, 6), (118, 2), (117, -2),
+     (114, -4), (111, -3), (109, -1)],
+    # Java
+    [(105, -6), (108, -7), (111, -7), (114, -8), (114, -9), (110, -8),
+     (106, -7)],
+    # New Guinea
+    [(131, -1), (134, -2), (137, -3), (140, -4), (143, -6), (146, -7),
+     (148, -9), (146, -8), (141, -8), (138, -7), (135, -4), (132, -2)],
+    # Tasmania
+    [(145, -41), (148, -41), (148, -43), (146, -43)],
+    # New Zealand: North + South islands
+    [(173, -35), (176, -37), (178, -38), (176, -40), (174, -41), (173, -39)],
+    [(167, -45), (169, -43), (172, -41), (174, -42), (172, -44),
+     (169, -46), (167, -46)],
+    # Cuba
+    [(-85, 22), (-80, 23), (-75, 20), (-77, 21)],
+]
+
+# Inland waters the coastal rings enclose — no dots here.
+EXCLUSIONS = [
+    # Caspian Sea
+    [(47, 37), (50, 37), (52, 38), (54, 40), (54, 44), (53, 47), (51, 47),
+     (49, 45), (47, 43), (46, 40)],
+    # Black Sea
+    [(28, 41), (33, 41), (38, 41), (41, 42), (41, 44), (39, 46), (35, 46),
+     (32, 46), (29, 45), (28, 43)],
+    # Persian Gulf (the Hormuz chord closes it, so it must be cut out)
+    [(48, 30), (51, 29), (54, 27), (56, 26), (57, 26), (55, 24), (52, 24),
+     (50, 25), (48, 28)],
+    # Hudson Bay, incl. James Bay and the north-east arm
+    [(-77, 51), (-82, 51), (-85, 54), (-88, 55), (-92, 57),
+     (-94, 60), (-93, 63), (-89, 65), (-84, 65), (-80, 63), (-77, 58)],
+    # Gulf of St Lawrence
+    [(-59, 48), (-64, 49), (-66, 50), (-64, 51), (-59, 50)],
+    # Great Lakes (west longitudes — negative)
+    [(-88, 47), (-85, 47), (-84, 46), (-89, 48), (-92, 47)],
+    [(-88, 42), (-87, 45), (-86, 46), (-85, 44), (-86, 42)],
+    [(-80, 44), (-82, 45), (-84, 46), (-82, 43)],
+    [(-83, 41), (-81, 42), (-79, 42), (-80, 43), (-82, 43)],
+    [(-79, 43), (-76, 43), (-76, 44), (-79, 44)],
+    # Baltic Sea
+    [(13, 55), (17, 55), (20, 56), (23, 57), (26, 58), (28, 59), (29, 60),
+     (27, 61), (24, 62), (22, 64), (19, 65), (17, 63), (15, 60), (13, 57)],
+    # Aegean Sea
+    [(23, 37), (26, 36), (28, 37), (28, 39), (26, 40), (24, 40), (23, 38)],
 ]
 
 PINS = [
@@ -634,17 +725,51 @@ PINS = [
 LON0, LON1, LAT0, LAT1 = -170.0, 190.0, 84.0, -55.0
 
 
+def _inside(lon, lat, poly):
+    """Ray casting: True when (lon, lat) lies inside polygon poly."""
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if (y1 > lat) != (y2 > lat):
+            xin = x1 + (lat - y1) * (x2 - x1) / (y2 - y1)
+            if lon < xin:
+                inside = not inside
+    return inside
+
+
 def draw_map(cv, f, x, y, w, h):
     def px(lon, lat):
         return (x + (lon - LON0) / (LON1 - LON0) * w,
                 y + (LAT0 - lat) / (LAT0 - LAT1) * h)
-    for cont in CONTINENTS:
-        cv.polygon([px(lon, lat) for lon, lat in cont], LAND)
-    # dotted graticule
-    for lat in range(-40, 81, 20):
-        for lon in range(-160, 181, 10):
-            gx, gy = px(lon, lat)
-            cv.set(int(gx), int(gy), (200, 210, 205))
+
+    def lonlat(pxx, pyy):
+        return (LON0 + (pxx - x) / w * (LON1 - LON0),
+                LAT0 - (pyy - y) / h * (LAT0 - LAT1))
+
+    # dotted landmass: solid 2x2 teal squares every 4 px, only where the
+    # point is on land and not in an excluded inland water — never in
+    # the oceans. The grid is offset by (2, 3) px so the thin island
+    # chains (Japan, Taiwan) fall on grid points instead of between them.
+    for gy in range(y + 3, y + h, 4):
+        for gx in range(x + 2, x + w, 4):
+            lon, lat = lonlat(gx + 1, gy + 1)
+            on_land = False
+            for cont in CONTINENTS:
+                if _inside(lon, lat, cont):
+                    on_land = True
+                    break
+            if not on_land:
+                continue
+            excluded = False
+            for ex in EXCLUSIONS:
+                if _inside(lon, lat, ex):
+                    excluded = True
+                    break
+            if excluded:
+                continue
+            cv.fill_rect(gx, gy, 2, 2, TEAL)
     # pins: dot at the true lat/lon, number in a small chip offset with a
     # leader line, so clustered pins (Brussels/Oslo, Ras Tanura/Riyadh/
     # Hormuz, Seoul/Pyongyang/Tokyo) stay legible.
@@ -817,7 +942,8 @@ TIMELINE = [
 WIRES = [
     "Washington — Fed Beige Book: modest growth, wage gains.",
     "Brussels — EU–Balkans summit Wed; Serbia absent.",
-    "Brussels — Costa's €40bn cuts hit defence, external aid.",
+    "Brussels — Costa's €40bn cuts hit defence, external aid. €600bn+ "
+    "pandemic borrowing repaid more slowly.",
     "Moscow — Russian losses hit 55,629 in Nov's first 25 days.",
     "Kyiv — Ukraine and Hungary renew economic cooperation.",
     "Gaza — Israeli strike kills Hamas official (25 Nov).",
@@ -866,9 +992,9 @@ def render():
     cv.hline(M, 68, CW, INK, 1)
 
     # sub-deck
-    deck = ["EU summit ends day one with no deal — Meloni: “light-years away”",
-            "Brent settles at $96.57 as Gulf attacks widen to Jeddah and Jazan",
-            "Kyiv ballistic strike wounds 7; Zelensky warns of a new mass strike"]
+    deck = ["EU summit: no deal on day one — Meloni: “light-years away”",
+            "Brent $96.57 as Gulf attacks widen to Jeddah and Jazan",
+            "Kyiv strike wounds 7; Zelensky warns of a new mass strike"]
     for i, line in enumerate(deck):
         f.draw(cv, M, 82 + i * 14, line, 13, "bold", INK)
 
@@ -879,21 +1005,21 @@ def render():
         x = M + i * cellw
         cv.hline(x, sy, cellw - 8, SCARLET, 2)
         f.draw(cv, x, sy + 21, num, 21, "bold", SCARLET)
-        f.draw(cv, x, sy + 33, cap, 8.5, "bold", INK)
-        f.draw(cv, x, sy + 43, sub, 8.5, "regular", GREY)
+        f.draw(cv, x, sy + 33, cap, 9, "bold", INK)
+        f.draw(cv, x, sy + 43, sub, 9, "regular", GREY)
 
     # UTC timeline band
     ty = 160
-    cv.fill_rect(M, ty, CW, 64, TEAL)
+    cv.fill_rect(M, ty, CW, 68, TEAL)
     f.draw(cv, M + 8, ty + 14, "UTC TIMELINE", 10, "bold", WHITE)
     for i, (t, txt) in enumerate(TIMELINE):
         col = i // 5
         row = i % 5
         x = M + 8 + col * 500
-        yb = ty + 26 + row * 9
-        f.draw(cv, x, yb, t + " — ", 8.5, "bold", (255, 220, 120))
-        tw = f.width(t + " — ", 8.5, "bold")
-        f.draw(cv, x + tw, yb, txt, 8.5, "regular", WHITE)
+        yb = ty + 25 + row * 10
+        f.draw(cv, x, yb, t + " — ", 9, "bold", (255, 220, 120))
+        tw = f.width(t + " — ", 9, "bold")
+        f.draw(cv, x + tw, yb, txt, 9, "regular", WHITE)
 
     # ---- leads
     section_label(cv, f, 238, "TOP STORIES")
@@ -903,7 +1029,7 @@ def render():
         x = M + i * (lw + lgap)
         cv.fill_rect(x, ly, lw, 206, PANEL)
         cv.rect(x, ly, lw, 206, INK, 1)
-        ART[lead["art"]](cv, x + 1, ly + 1, lw - 2, 74)
+        ART[lead["art"]](cv, f, x + 1, ly + 1, lw - 2, 74)
         # scarlet numeral badge
         cv.fill_rect(x + 1, ly + 1, 30, 30, SCARLET)
         f.draw(cv, x + 9, ly + 24, lead["num"], 18, "bold", WHITE)
@@ -923,13 +1049,13 @@ def render():
             cv.fill_rect(x + lw - bw - 6, ly + 6, bw, 18, bg)
             f.draw(cv, x + lw - bw - 1, ly + 19, o1, 11, "bold", fg)
         # kicker
-        f.draw(cv, x + 8, ly + 88, lead["num"] + "  " + lead["kicker"], 10, "bold", SCARLET)
+        f.draw(cv, x + 8, ly + 88, lead["num"] + "  " + lead["kicker"], 10.5, "bold", SCARLET)
         # headline
-        hl = wrap_max(f, lead["head"], lw - 16, 15, "bold", 2)
+        hl = wrap_max(f, lead["head"], lw - 16, 16, "bold", 2)
         yb = ly + 106
         for line in hl:
-            f.draw(cv, x + 8, yb, line, 15, "bold", INK)
-            yb += 17
+            f.draw(cv, x + 8, yb, line, 16, "bold", INK)
+            yb += 18
         # body
         bl = wrap_max(f, lead["body"], lw - 16, 9.5, "regular", 5)
         yb = ly + 136
@@ -951,14 +1077,14 @@ def render():
             y = 466 + r * (gh + 8)
             cv.fill_rect(x, y, gw, gh, PANEL)
             cv.rect(x, y, gw, gh, INK, 1)
-            ART[g["art"]](cv, x + 1, y + 1, gw - 2, 36)
+            ART[g["art"]](cv, f, x + 1, y + 1, gw - 2, 36)
             tag(cv, f, x + gw - 6, y + 2, g["status"], TAG_COLORS[g["status"]])
-            f.draw(cv, x + 6, y + 46, g["num"] + " · " + g["kicker"], 8, "bold", SCARLET)
-            hl = wrap_max(f, g["head"], gw - 12, 11, "bold", 2)
+            f.draw(cv, x + 6, y + 46, g["num"] + " · " + g["kicker"], 8.5, "bold", SCARLET)
+            hl = wrap_max(f, g["head"], gw - 12, 12, "bold", 2)
             yb = y + 58
             for line in hl:
-                f.draw(cv, x + 6, yb, line, 11, "bold", INK)
-                yb += 12
+                f.draw(cv, x + 6, yb, line, 12, "bold", INK)
+                yb += 13
             bl = wrap_max(f, g["body"], gw - 12, 8.5, "regular", 4)
             yb = y + 80
             for line in bl:
@@ -979,21 +1105,22 @@ def render():
             if idx >= len(WIRES):
                 break
             num = str(14 + idx)
-            f.draw(cv, x, yb, num + ". ", 8.5, "bold", SCARLET)
-            nw = f.width(num + ". ", 8.5, "bold")
-            lines = f.wrap(WIRES[idx], 316 - nw, 8.5, "regular")
+            f.draw(cv, x, yb, num + ". ", 9, "bold", SCARLET)
+            nw = f.width(num + ". ", 9, "bold")
+            lines = f.wrap(WIRES[idx], 316 - nw, 9, "regular")
             yy = yb
             for line in lines:
-                f.draw(cv, x + nw, yy, line, 8.5, "regular", INK)
+                f.draw(cv, x + nw, yy, line, 9, "regular", INK)
                 yy += 10.5
             yb = yy + 1.5
     # map panel
     cv.fill_rect(mapx, ay, 1012 - mapx, 168, PANEL)
     cv.rect(mapx, ay, 1012 - mapx, 168, INK, 1)
     f.draw(cv, mapx + 8, ay + 13, "WHERE IT HAPPENED", 10, "bold", SCARLET)
-    draw_map(cv, f, mapx + 29, ay + 16, 290, 112)
-    # legend: 4 columns x 4 rows, clear of the bottom rule
-    lx, ly2 = mapx + 10, ay + 136
+    draw_map(cv, f, mapx + 29, ay + 16, 290, 104)
+    # legend: 4 columns x 4 rows, starting high enough that the last
+    # row's words end well clear of the panel's bottom rule
+    lx, ly2 = mapx + 10, ay + 128
     colw = (1012 - mapx - 20) // 4
     for ci in range(4):
         for ri in range(4):
@@ -1005,18 +1132,18 @@ def render():
             py = ly2 + ri * 10
             cv.circle(px + 4, py - 3, 5, SCARLET)
             f.draw(cv, px + 1, py, str(num), 7, "bold", WHITE)
-            f.draw(cv, px + 12, py, name, 8, "regular", INK)
+            f.draw(cv, px + 12, py, name, 8.5, "regular", INK)
 
     # ---- date check
     dy = 904
     cv.fill_rect(M, dy, CW, 60, PALE_RED)
     cv.rect(M, dy, CW, 60, SCARLET, 1)
-    lines = wrap_max(f, DATE_CHECK, CW - 16, 9.5, "regular", 4)
-    yb = dy + 15
+    lines = wrap_max(f, DATE_CHECK, CW - 16, 10, "regular", 4)
+    yb = dy + 16
     for line in lines:
         # bold the leading label on the first line
-        f.draw(cv, M + 8, yb, line, 9.5, "regular", INK)
-        yb += 12
+        f.draw(cv, M + 8, yb, line, 10, "regular", INK)
+        yb += 13
 
     # sources line
     f.draw(cv, M, 974, "Sources: Reuters, AP, WSJ, Consilium (EU), USTR, Kyiv Independent, "
